@@ -141,10 +141,12 @@
     .table-wrap {
       flex: 1;
       overflow: auto;
-      padding: 16px 24px 80px 24px;
+      margin-top: 12px;            /* 改用 margin 留白，避免捲動時資料露在標題列上方 */
+      padding: 0 24px 80px 24px;   /* 上方 padding 歸零 */
     }
     table {
       width: 100%;
+      table-layout: fixed;         /* 鎖定欄寬，防止切換篩選時表格跳動 */
       border-collapse: separate;
       border-spacing: 0;
       background: var(--surface);
@@ -155,7 +157,7 @@
     thead th {
       position: sticky;
       top: 0;
-      z-index: 5;
+      z-index: 10;                 /* 確保標題列層級高於資料列 */
       background: #f1f5f9;
       color: #1e293b;
       font-weight: 700;
@@ -165,6 +167,7 @@
       text-align: center;
       white-space: nowrap;
     }
+
     thead tr.sub-header th {
       top: 37px;
       background: #f8fafc;
@@ -602,8 +605,13 @@
         return;
       }
 
-      // 1. 收集所有實際出現的欄位並排序
-      const colKeys = Array.from(new Set(items.map(i => i.colKey))).sort((a, b) => {
+      // 1. 依「全部資料（僅受類型與科別大類影響）」決定欄位，確保切換次別/年度/版本時欄位不跳動
+      const colSource = allItems.filter(item => {
+        if (filterType.value !== 'ALL' && item.examType !== filterType.value) return false;
+        if (filterCat.value !== 'ALL' && item.category !== filterCat.value) return false;
+        return true;
+      });
+      const colKeys = Array.from(new Set(colSource.map(i => i.colKey))).sort((a, b) => {
         const ia = COL_ORDER.indexOf(a);
         const ib = COL_ORDER.indexOf(b);
         if (ia !== -1 && ib !== -1) return ia - ib;
@@ -647,7 +655,19 @@
       });
 
       // 3. 建立表頭（單層或自動雙層）
-      let html = `<table><thead>`;
+      let colgroup = `<colgroup>
+        <col style="width: 82px;">
+        <col style="width: 88px;">
+        <col style="width: 72px;">
+        <col style="width: 72px;">
+        <col style="width: 68px;">`;
+      colKeys.forEach(col => {
+        const w = col === '數學' ? '125px' : 'auto';
+        colgroup += `<col style="width: ${w};">`;
+      });
+      colgroup += `</colgroup>`;
+
+      let html = `<table>${colgroup}<thead>`;
 
       if (!useTwoRowHeader) {
         html += `<tr class="single-header">`;
