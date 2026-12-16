@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>模擬考題庫總覽</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <title>高中模擬考題庫網</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg: #f8fafc;
@@ -12,7 +14,6 @@
       --text: #0f172a;
       --muted: #64748b;
       --primary: #2563eb;
-      --primary-hover: #1d4ed8;
       --primary-soft: #eff6ff;
       --green: #059669;
       --green-soft: #ecfdf5;
@@ -31,32 +32,26 @@
       color: var(--text);
     }
 
-    .app {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
+    .app { display: flex; flex-direction: column; height: 100vh; }
 
     header {
       background: #0f172a;
       color: #ffffff;
-      padding: 12px 24px;
+      padding: 10px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       flex-shrink: 0;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-    .brand .meta {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 2px;
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+    .brand .meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
     }
 
     .mode-switch {
@@ -70,7 +65,7 @@
       border: none;
       background: transparent;
       color: #cbd5e1;
-      padding: 7px 14px;
+      padding: 6px 12px;
       border-radius: 6px;
       font-size: 13px;
       font-weight: 600;
@@ -82,14 +77,45 @@
     .mode-btn.active[data-mode="download"] { background: var(--green); color: #ffffff; }
     .mode-btn.active[data-mode="select"] { background: var(--amber); color: #ffffff; }
 
+    .auth-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .auth-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .auth-badge.ok { background: #064e3b; color: #6ee7b7; }
+    .auth-badge.lock { background: #451a03; color: #fcd34d; }
+    .auth-btn {
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-btn:hover { background: #334155; }
+    .auth-btn.apply {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #ffffff;
+    }
+    .auth-btn.apply:hover { background: #b45309; }
+
     .toolbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 12px 24px;
+      padding: 10px 24px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
     }
     .filter-group {
@@ -100,7 +126,7 @@
       color: var(--muted);
       font-weight: 600;
     }
-    select, input[type="text"] {
+    select, input[type="text"], input[type="email"], textarea {
       padding: 6px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
@@ -108,21 +134,22 @@
       background: #ffffff;
       color: var(--text);
       outline: none;
+      font-family: inherit;
     }
-    select:focus, input[type="text"]:focus { border-color: var(--primary); }
-    input[type="text"] { width: 160px; }
+    select:focus, input:focus, textarea:focus { border-color: var(--primary); }
+    .toolbar input[type="text"] { width: 150px; }
 
     .toolbar-right {
       margin-left: auto;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .btn {
       border: 1px solid var(--border);
       background: #ffffff;
       color: var(--text);
-      padding: 7px 12px;
+      padding: 6px 12px;
       border-radius: 6px;
       font-size: 13px;
       font-weight: 600;
@@ -130,23 +157,22 @@
       transition: 0.15s;
     }
     .btn:hover { background: #f1f5f9; }
-    .btn-green {
-      background: var(--green);
-      border-color: var(--green);
-      color: #ffffff;
-    }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #ffffff; }
     .btn-green:hover { background: #047857; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
+    /* 修正滾動漏字：用 margin-top 留白，上方 padding 歸零 */
     .table-wrap {
       flex: 1;
       overflow: auto;
-      margin-top: 12px;            /* 改用 margin 留白，避免捲動時資料露在標題列上方 */
-      padding: 0 24px 80px 24px;   /* 上方 padding 歸零 */
+      margin-top: 12px;
+      padding: 0 24px 80px 24px;
     }
     table {
       width: 100%;
-      table-layout: fixed;         /* 鎖定欄寬，防止切換篩選時表格跳動 */
+      table-layout: fixed;
       border-collapse: separate;
       border-spacing: 0;
       background: var(--surface);
@@ -157,26 +183,23 @@
     thead th {
       position: sticky;
       top: 0;
-      z-index: 10;                 /* 確保標題列層級高於資料列 */
+      z-index: 10;
       background: #f1f5f9;
       color: #1e293b;
       font-weight: 700;
-      padding: 9px 8px;
+      padding: 9px 6px;
       border-bottom: 1px solid #cbd5e1;
       border-right: 1px solid var(--border);
       text-align: center;
       white-space: nowrap;
     }
-
     thead tr.sub-header th {
       top: 37px;
       background: #f8fafc;
       border-bottom: 2px solid #cbd5e1;
       font-size: 12px;
     }
-    thead tr.single-header th {
-      border-bottom: 2px solid #cbd5e1;
-    }
+    thead tr.single-header th { border-bottom: 2px solid #cbd5e1; }
     thead th:last-child { border-right: none; }
 
     .col-dl-btn {
@@ -193,7 +216,7 @@
     .col-dl-btn:hover { background: var(--green); color: #ffffff; }
 
     tbody td {
-      padding: 9px 8px;
+      padding: 9px 6px;
       border-bottom: 1px solid var(--border);
       border-right: 1px solid var(--border);
       text-align: center;
@@ -218,12 +241,7 @@
     }
     .row-dl-btn:hover { background: var(--green); border-color: var(--green); color: #ffffff; }
 
-    .file-cell {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 4px;
-    }
+    .file-cell { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
     .file-chip {
       display: inline-flex;
       align-items: center;
@@ -234,43 +252,29 @@
       font-weight: 600;
       cursor: pointer;
       border: 1px solid transparent;
-      text-decoration: none;
       transition: 0.12s;
       user-select: none;
     }
-    .mode-preview .file-chip {
-      background: var(--primary-soft);
-      color: var(--primary);
-      border-color: #bfdbfe;
-    }
+    .mode-preview .file-chip { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
     .mode-preview .file-chip:hover { background: var(--primary); color: #ffffff; }
-
-    .mode-download .file-chip {
-      background: var(--green-soft);
-      color: var(--green);
-      border-color: #a7f3d0;
-    }
+    .mode-download .file-chip { background: var(--green-soft); color: var(--green); border-color: #a7f3d0; }
     .mode-download .file-chip:hover { background: var(--green); color: #ffffff; }
+    .mode-select .file-chip { background: #f8fafc; color: #334155; border-color: #cbd5e1; }
+    .mode-select .file-chip.selected { background: var(--amber); color: #ffffff; border-color: var(--amber); }
 
-    .mode-select .file-chip {
-      background: #f8fafc;
-      color: #334155;
-      border-color: #cbd5e1;
+    /* 未授權狀態的視覺微調 */
+    .is-locked .file-chip {
+      background: #f1f5f9 !important;
+      color: #64748b !important;
+      border-color: #cbd5e1 !important;
     }
-    .mode-select .file-chip:hover { border-color: var(--amber); }
-    .mode-select .file-chip.selected {
-      background: var(--amber);
-      color: #ffffff;
-      border-color: var(--amber);
+    .is-locked .file-chip:hover {
+      background: #e2e8f0 !important;
+      color: #334155 !important;
     }
 
     .empty-dash { color: #cbd5e1; }
-    .status-box {
-      text-align: center;
-      padding: 48px 20px;
-      color: var(--muted);
-      font-size: 15px;
-    }
+    .status-box { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 15px; }
 
     .basket-bar {
       position: fixed;
@@ -304,85 +308,87 @@
       z-index: 30;
     }
     .dl-toast.show { display: block; }
-    .dl-toast-head {
-      display: flex;
-      justify-content: space-between;
+    .dl-toast-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+    .dl-progress-bg { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+    .dl-progress-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.25s; }
+    .dl-current { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dl-stop { border: none; background: #fee2e2; color: var(--danger); padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    /* Modal 彈窗（上鎖提示 & 申請表單） */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
       align-items: center;
-      font-weight: 700;
-      font-size: 13px;
-      margin-bottom: 8px;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
     }
-    .dl-progress-bg {
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 99px;
-      overflow: hidden;
-      margin-bottom: 8px;
+    .modal-mask.show { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
     }
-    .dl-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--green);
-      transition: width 0.25s;
-    }
-    .dl-current {
+    .modal-card h3 { margin: 0 0 8px 0; font-size: 17px; color: #0f172a; }
+    .modal-card p.desc { margin: 0 0 16px 0; font-size: 13px; color: #475569; line-height: 1.6; }
+    .form-field { margin-bottom: 12px; }
+    .form-field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .form-field input, .form-field select, .form-field textarea { width: 100%; }
+    .form-field input[readonly] { background: #f1f5f9; color: #475569; }
+    .agree-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
       font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      color: #334155;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      margin: 14px 0;
+      line-height: 1.5;
     }
-    .dl-stop {
-      border: none;
-      background: #fee2e2;
-      color: var(--danger);
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .form-msg { font-size: 13px; margin-top: 10px; padding: 8px 10px; border-radius: 6px; display: none; }
+    .form-msg.err { display: block; background: #fee2e2; color: #991b1b; }
+    .form-msg.ok { display: block; background: #d1fae5; color: #065f46; }
   </style>
 </head>
 <body>
-  <div class="app mode-preview" id="appRoot">
+  <div class="app mode-preview is-locked" id="appRoot">
     <header>
       <div class="brand">
-        <h1 id="pageTitle">模擬考題庫總覽</h1>
+        <h1 id="pageTitle">高中模擬考題庫網</h1>
         <div class="meta" id="pageMeta">載入中...</div>
       </div>
 
-      <div class="mode-switch" role="group" aria-label="點擊模式切換">
-        <button class="mode-btn active" data-mode="preview">👁️ 預覽模式</button>
-        <button class="mode-btn" data-mode="download">⬇️ 單檔下載</button>
-        <button class="mode-btn" data-mode="select">☑️ 批次勾選</button>
+      <div class="header-right">
+        <div class="mode-switch" role="group" aria-label="點擊模式切換">
+          <button class="mode-btn active" data-mode="preview">👁️ 預覽模式</button>
+          <button class="mode-btn" data-mode="download">⬇️ 單檔下載</button>
+          <button class="mode-btn" data-mode="select">☑️ 批次勾選</button>
+        </div>
+
+        <div class="auth-box" id="authBox">
+          <div id="gSignInBtn"></div>
+        </div>
       </div>
     </header>
 
     <div class="toolbar">
-      <div class="filter-group">
-        類型
-        <select id="filterType"><option value="ALL">全部類型</option></select>
-      </div>
-      <div class="filter-group">
-        學年度
-        <select id="filterYear"><option value="ALL">全部年度</option></select>
-      </div>
-      <div class="filter-group">
-        版本
-        <select id="filterPub"><option value="ALL">全部版本</option></select>
-      </div>
-      <div class="filter-group">
-        次別
-        <select id="filterRound"><option value="ALL">全部次別</option></select>
-      </div>
-      <div class="filter-group">
-        科別大類
-        <select id="filterCat"><option value="ALL">全部科別</option></select>
-      </div>
-      <div class="filter-group">
-        <input type="text" id="filterSearch" placeholder="搜尋檔名 / 科目..." />
-      </div>
+      <div class="filter-group">類型 <select id="filterType"><option value="ALL">全部類型</option></select></div>
+      <div class="filter-group">學年度 <select id="filterYear"><option value="ALL">全部年度</option></select></div>
+      <div class="filter-group">版本 <select id="filterPub"><option value="ALL">全部版本</option></select></div>
+      <div class="filter-group">次別 <select id="filterRound"><option value="ALL">全部次別</option></select></div>
+      <div class="filter-group">科別大類 <select id="filterCat"><option value="ALL">全部科別</option></select></div>
+      <div class="filter-group"><input type="text" id="filterSearch" placeholder="搜尋檔名 / 科目..." /></div>
 
       <div class="toolbar-right">
         <button class="btn" id="btnReset">重設篩選</button>
@@ -391,16 +397,18 @@
     </div>
 
     <div class="table-wrap" id="tableWrap">
-      <div class="status-box">正在從 Google 雲端讀取題庫索引...</div>
+      <div class="status-box">正在讀取題庫目錄...</div>
     </div>
   </div>
 
+  <!-- 批次勾選列 -->
   <div class="basket-bar" id="basketBar">
     <span>已勾選 <strong id="basketCount">0</strong> 份考卷</span>
     <button class="btn" id="btnClearBasket" style="padding:4px 10px;font-size:12px;">清空</button>
     <button class="btn btn-green" id="btnDownloadBasket" style="padding:5px 12px;font-size:12px;">⬇️ 開始排程下載</button>
   </div>
 
+  <!-- 排程下載進度 -->
   <div class="dl-toast" id="dlToast">
     <div class="dl-toast-head">
       <span id="dlTitle">正在排程下載 (0 / 0)</span>
@@ -410,35 +418,103 @@
     <div class="dl-current" id="dlCurrent">準備中...</div>
   </div>
 
+  <!-- 上鎖提示彈窗 -->
+  <div class="modal-mask" id="lockModal">
+    <div class="modal-card">
+      <h3>🔒 僅限授權會員使用</h3>
+      <p class="desc" id="lockModalDesc"></p>
+      <div class="modal-actions">
+        <button class="btn" id="btnCloseLock">關閉</button>
+        <button class="btn btn-primary" id="btnGoApply" style="display:none;">🙋 前往填寫加入申請</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 會員申請表單彈窗 -->
+  <div class="modal-mask" id="applyModal">
+    <div class="modal-card">
+      <h3>🙋 申請加入題庫會員</h3>
+      <p class="desc">本題庫採推薦制，送出後將由系統寄信請介紹人確認，並經管理員核准後自動開通權限。</p>
+      <form id="applyForm">
+        <div class="form-field">
+          <label>申請人 Google Email（自動帶入）</label>
+          <input type="email" id="fEmail" readonly />
+        </div>
+        <div class="form-field">
+          <label>姓名 / 稱呼 *</label>
+          <input type="text" id="fName" required placeholder="例如：王小明" />
+        </div>
+        <div class="form-field">
+          <label>身分類別 *</label>
+          <select id="fRole" required>
+            <option value="">請選擇...</option>
+            <option value="學校教師">學校教師</option>
+            <option value="學生">學生</option>
+            <option value="家長">家長</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>服務單位 / 就讀學校 *</label>
+          <input type="text" id="fAffiliation" required placeholder="例如：OO高中 數學科" />
+        </div>
+        <div class="form-field">
+          <label>申請用途 *</label>
+          <textarea id="fPurpose" rows="2" required placeholder="例如：備課命題參考、學生課後練習"></textarea>
+        </div>
+        <div class="form-field">
+          <label>介紹人 Google Email（須為現有會員）*</label>
+          <input type="email" id="fReferrer" required placeholder="example@gmail.com" />
+        </div>
+        <div class="form-field">
+          <label>與介紹人的關係 *</label>
+          <input type="text" id="fRelation" required placeholder="例如：同校同事、研習認識" />
+        </div>
+        <label class="agree-row">
+          <input type="checkbox" id="fAgreed" required style="width:auto;margin-top:2px;" />
+          <span>本人承諾本題庫資料僅供個人教學或學習使用，絕不轉售、公開散布或用於任何商業用途。</span>
+        </label>
+        <div class="form-msg" id="applyMsg"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="btnCloseApply">取消</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmitApply">送出申請</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     // ========================================================
-    // 請將下方網址替換成你部署 GAS 網頁應用程式後取得的 /exec 網址
+    // 請填入你的 GAS /exec 網址與 Google Cloud Client ID
     // ========================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbwJ-X_VlRBaB4oqq1LQgy02IexKkDlAZijme5Zrw857H-EH6N906IFTYAH_9TDQlEYFFg/exec';
+    const GOOGLE_CLIENT_ID = '35989728434-2c9q62e65p6njf70s3sq6m7et9gtb5m3.apps.googleusercontent.com';
 
-    // 欄位排序順序（對齊用）
     const COL_ORDER = [
       '國文', '國綜', '國寫', '英文',
       '數學',
       '自然', '物理', '化學', '生物', '地科',
       '社會', '歷史', '地理', '公民',
-      '五標', '詳解'
+      '五標', '英聽', '詳解'
     ];
-
     const SCIENCE_SUBS = ['物理', '化學', '生物', '地科'];
     const SOCIAL_SUBS = ['歷史', '地理', '公民'];
 
     let allItems = [];
     let filteredItems = [];
     let currentMode = 'preview';
-    const selectedMap = new Map();
+    let currentIdToken = sessionStorage.getItem('exam_id_token') || '';
+    let currentUserEmail = '';
+    let isMember = false;
 
+    const selectedMap = new Map();
     let dlQueue = [];
     let dlIndex = 0;
     let dlTimer = null;
 
     const appRoot = document.getElementById('appRoot');
     const tableWrap = document.getElementById('tableWrap');
+    const authBox = document.getElementById('authBox');
     const filterType = document.getElementById('filterType');
     const filterYear = document.getElementById('filterYear');
     const filterPub = document.getElementById('filterPub');
@@ -449,15 +525,20 @@
     const basketBar = document.getElementById('basketBar');
     const basketCount = document.getElementById('basketCount');
 
+    // 模式切換
     document.querySelectorAll('.mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         currentMode = btn.dataset.mode;
         document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        appRoot.className = `app mode-${currentMode}`;
+        syncRootClass();
         updateBasketUI();
       });
     });
+
+    function syncRootClass() {
+      appRoot.className = `app mode-${currentMode}` + (isMember ? '' : ' is-locked');
+    }
 
     [filterType, filterYear, filterPub, filterRound, filterCat].forEach(el => {
       el.addEventListener('change', applyFiltersAndRender);
@@ -475,6 +556,7 @@
     });
 
     btnDownloadFiltered.addEventListener('click', () => {
+      if (!ensureAuthorized()) return;
       startBatchDownload(filteredItems, '目前篩選結果');
     });
 
@@ -485,14 +567,147 @@
     });
 
     document.getElementById('btnDownloadBasket').addEventListener('click', () => {
+      if (!ensureAuthorized()) return;
       startBatchDownload(Array.from(selectedMap.values()), '已勾選清單');
     });
 
     document.getElementById('btnStopDl').addEventListener('click', stopBatchDownload);
 
-    /**
-     * 從模考名稱擷取「次別」（例如：南一第1次 → 第1次）
-     */
+    // 彈窗控制
+    const lockModal = document.getElementById('lockModal');
+    const applyModal = document.getElementById('applyModal');
+    document.getElementById('btnCloseLock').addEventListener('click', () => lockModal.classList.remove('show'));
+    document.getElementById('btnGoApply').addEventListener('click', () => {
+      lockModal.classList.remove('show');
+      openApplyModal();
+    });
+    document.getElementById('btnCloseApply').addEventListener('click', () => applyModal.classList.remove('show'));
+
+    function ensureAuthorized() {
+      if (isMember) return true;
+      const desc = document.getElementById('lockModalDesc');
+      const goBtn = document.getElementById('btnGoApply');
+      if (!currentUserEmail) {
+        desc.innerHTML = '您目前尚未登入。請先點擊畫面右上角的 <b>「使用 Google 帳號登入」</b> 驗證會員資格；若尚未成為會員，登入後即可填寫推薦申請表。';
+        goBtn.style.display = 'none';
+      } else {
+        desc.innerHTML = `您登入的帳號（<b>${escapeHtml(currentUserEmail)}</b>）尚未在授權名單內。<br>本題庫採會員推薦制，您可以立即填寫加入申請。`;
+        goBtn.style.display = 'inline-block';
+      }
+      lockModal.classList.add('show');
+      return false;
+    }
+
+    function openApplyModal() {
+      document.getElementById('fEmail').value = currentUserEmail;
+      document.getElementById('applyMsg').className = 'form-msg';
+      document.getElementById('applyMsg').textContent = '';
+      applyModal.classList.add('show');
+    }
+
+    // 送出申請表單
+    document.getElementById('applyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('applyMsg');
+      const submitBtn = document.getElementById('btnSubmitApply');
+      msgEl.className = 'form-msg';
+      submitBtn.disabled = true;
+      submitBtn.textContent = '送出中...';
+
+      const payload = {
+        action: 'apply',
+        idToken: currentIdToken,
+        name: document.getElementById('fName').value.trim(),
+        role: document.getElementById('fRole').value,
+        affiliation: document.getElementById('fAffiliation').value.trim(),
+        purpose: document.getElementById('fPurpose').value.trim(),
+        referrerEmail: document.getElementById('fReferrer').value.trim(),
+        relation: document.getElementById('fRelation').value.trim(),
+        agreed: document.getElementById('fAgreed').checked
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          msgEl.className = 'form-msg ok';
+          msgEl.textContent = data.message;
+          document.getElementById('applyForm').reset();
+          document.getElementById('fEmail').value = currentUserEmail;
+        } else {
+          msgEl.className = 'form-msg err';
+          msgEl.textContent = data.message || '送出失敗，請稍後再試。';
+        }
+      } catch (err) {
+        msgEl.className = 'form-msg err';
+        msgEl.textContent = '連線失敗：' + err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '送出申請';
+      }
+    });
+
+    // Google 登入初始化
+    function initGoogleSignIn() {
+      if (!window.google || !google.accounts || !google.accounts.id) {
+        setTimeout(initGoogleSignIn, 300);
+        return;
+      }
+      if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.includes('請貼上你的')) return;
+
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: (response) => {
+          currentIdToken = response.credential;
+          sessionStorage.setItem('exam_id_token', currentIdToken);
+          loadExamData();
+        }
+      });
+      renderAuthUI();
+    }
+
+    function renderAuthUI() {
+      if (!currentUserEmail) {
+        authBox.innerHTML = `<div id="gSignInBtn"></div>`;
+        if (window.google && google.accounts && google.accounts.id) {
+          google.accounts.id.renderButton(document.getElementById('gSignInBtn'), {
+            theme: 'outline',
+            size: 'medium',
+            text: 'signin_with',
+            locale: 'zh-TW'
+          });
+        }
+      } else if (isMember) {
+        authBox.innerHTML = `
+          <span class="auth-badge ok">✅ ${escapeHtml(currentUserEmail)}</span>
+          <button class="auth-btn" id="btnLogout">登出</button>
+        `;
+        document.getElementById('btnLogout').addEventListener('click', logout);
+      } else {
+        authBox.innerHTML = `
+          <span class="auth-badge lock">🔒 ${escapeHtml(currentUserEmail)}（未授權）</span>
+          <button class="auth-btn apply" id="btnOpenApply">🙋 申請加入</button>
+          <button class="auth-btn" id="btnLogout">登出</button>
+        `;
+        document.getElementById('btnOpenApply').addEventListener('click', openApplyModal);
+        document.getElementById('btnLogout').addEventListener('click', logout);
+      }
+    }
+
+    function logout() {
+      currentIdToken = '';
+      currentUserEmail = '';
+      isMember = false;
+      sessionStorage.removeItem('exam_id_token');
+      selectedMap.clear();
+      updateBasketUI();
+      loadExamData();
+    }
+
     function extractRound(examTitle, publisher) {
       const m = String(examTitle || '').match(/第[\d一二三四五六七八九十]+次/);
       if (m) return m[0];
@@ -500,9 +715,6 @@
       return rest || '-';
     }
 
-    /**
-     * 次別數字排序輔助（讓 第1次 < 第2次 < 第10次）
-     */
     function roundSortValue(roundStr) {
       const zhMap = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
       const m = String(roundStr).match(/第(\d+|[一二三四五六七八九十]+)次/);
@@ -510,27 +722,35 @@
       return isNaN(m[1]) ? (zhMap[m[1]] || 999) : Number(m[1]);
     }
 
-    /**
-     * 決定每個檔案要歸屬到哪一個表格欄位
-     * 數學、數A、數B、數甲、數乙 統一放入「數學」欄
-     */
     function getColumnKey(subject) {
       const s = String(subject || '').trim();
       if (/^(數學|數A|數B|數甲|數乙)$/i.test(s)) return '數學';
       return s;
     }
 
-    async function init() {
+    async function loadExamData() {
       if (!API_URL || API_URL.includes('請貼上你的')) {
-        tableWrap.innerHTML = `<div class="status-box">⚠️ 請先在 <code>index.html</code> 內填入你的 GAS 網頁應用程式網址（<code>API_URL</code>）。</div>`;
-        document.getElementById('pageMeta').textContent = '尚未設定 API 網址';
+        tableWrap.innerHTML = `<div class="status-box">⚠️ 請先設定 <code>API_URL</code> 與 <code>GOOGLE_CLIENT_ID</code>。</div>`;
         return;
       }
 
       try {
-        const res = await fetch(API_URL);
+        const url = currentIdToken
+          ? `${API_URL}?idToken=${encodeURIComponent(currentIdToken)}`
+          : API_URL;
+        const res = await fetch(url);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
+
+        if (data.tokenExpired) {
+          currentIdToken = '';
+          sessionStorage.removeItem('exam_id_token');
+        }
+
+        isMember = Boolean(data.isMember);
+        currentUserEmail = data.userEmail || '';
+        syncRootClass();
+        renderAuthUI();
 
         allItems = (data.items || []).map(item => ({
           ...item,
@@ -538,34 +758,39 @@
           colKey: getColumnKey(item.subject)
         }));
 
-        document.getElementById('pageTitle').textContent = '高中模擬考題庫網';
+        if (data.siteName) {
+          document.getElementById('pageTitle').textContent = data.siteName;
+          document.title = data.siteName;
+        }
         document.getElementById('pageMeta').textContent =
-          `共收錄 ${allItems.length} 份檔案` + (data.updatedAt ? ` ｜ 索引更新時間：${data.updatedAt}` : '');
+          `共收錄 ${allItems.length} 份檔案` +
+          (data.updatedAt ? ` ｜ 索引更新：${data.updatedAt}` : '') +
+          (isMember ? ' ｜ 🔓 會員已解鎖' : ' ｜ 🔒 目錄預覽模式（登入會員解鎖下載）');
 
         populateFilterOptions(allItems);
         applyFiltersAndRender();
       } catch (err) {
-        tableWrap.innerHTML = `<div class="status-box">❌ 無法載入題庫索引：${escapeHtml(err.message)}<br><small>請確認 GAS 網頁應用程式權限已設為「任何人」且網址正確。</small></div>`;
+        tableWrap.innerHTML = `<div class="status-box">❌ 無法載入題庫索引：${escapeHtml(err.message)}</div>`;
       }
     }
 
     function populateFilterOptions(items) {
-      fillSelect(filterType, uniqueSorted(items.map(i => i.examType)), '全部類型');
-      fillSelect(filterYear, uniqueSorted(items.map(i => i.year)).reverse(), '全部年度');
-      fillSelect(filterPub, uniqueSorted(items.map(i => i.publisher)), '全部版本');
-
+      const prev = { t: filterType.value, y: filterYear.value, p: filterPub.value, r: filterRound.value, c: filterCat.value };
+      fillSelect(filterType, uniqueSorted(items.map(i => i.examType)), '全部類型', prev.t);
+      fillSelect(filterYear, uniqueSorted(items.map(i => i.year)).reverse(), '全部年度', prev.y);
+      fillSelect(filterPub, uniqueSorted(items.map(i => i.publisher)), '全部版本', prev.p);
       const rounds = Array.from(new Set(items.map(i => i.round).filter(Boolean))).sort((a, b) => {
         const diff = roundSortValue(a) - roundSortValue(b);
         return diff !== 0 ? diff : a.localeCompare(b, 'zh-Hant');
       });
-      fillSelect(filterRound, rounds, '全部次別');
-
-      fillSelect(filterCat, uniqueSorted(items.map(i => i.category)), '全部科別');
+      fillSelect(filterRound, rounds, '全部次別', prev.r);
+      fillSelect(filterCat, uniqueSorted(items.map(i => i.category)), '全部科別', prev.c);
     }
 
-    function fillSelect(selectEl, values, defaultLabel) {
+    function fillSelect(selectEl, values, defaultLabel, keepVal) {
       selectEl.innerHTML = `<option value="ALL">${defaultLabel}</option>` +
         values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+      if (keepVal && (keepVal === 'ALL' || values.includes(keepVal))) selectEl.value = keepVal;
     }
 
     function uniqueSorted(arr) {
@@ -573,11 +798,7 @@
     }
 
     function applyFiltersAndRender() {
-      const t = filterType.value;
-      const y = filterYear.value;
-      const p = filterPub.value;
-      const r = filterRound.value;
-      const c = filterCat.value;
+      const t = filterType.value, y = filterYear.value, p = filterPub.value, r = filterRound.value, c = filterCat.value;
       const q = filterSearch.value.trim().toLowerCase();
 
       filteredItems = allItems.filter(item => {
@@ -595,7 +816,6 @@
 
       btnDownloadFiltered.textContent = `⬇️ 下載目前篩選結果 (${filteredItems.length} 份)`;
       btnDownloadFiltered.disabled = filteredItems.length === 0;
-
       renderTable(filteredItems);
     }
 
@@ -605,39 +825,29 @@
         return;
       }
 
-      // 1. 依「全部資料（僅受類型與科別大類影響）」決定欄位，確保切換次別/年度/版本時欄位不跳動
+      // 固定欄位來源（僅隨類型與科別大類變化，切換次別/年度/版本時不跳動）
       const colSource = allItems.filter(item => {
         if (filterType.value !== 'ALL' && item.examType !== filterType.value) return false;
         if (filterCat.value !== 'ALL' && item.category !== filterCat.value) return false;
         return true;
       });
       const colKeys = Array.from(new Set(colSource.map(i => i.colKey))).sort((a, b) => {
-        const ia = COL_ORDER.indexOf(a);
-        const ib = COL_ORDER.indexOf(b);
+        const ia = COL_ORDER.indexOf(a), ib = COL_ORDER.indexOf(b);
         if (ia !== -1 && ib !== -1) return ia - ib;
         if (ia !== -1) return -1;
         if (ib !== -1) return 1;
         return a.localeCompare(b, 'zh-Hant');
       });
 
-      // 判斷是否需要「自然／社會」雙層表頭（當分科/指考細分科目出現時自動啟用）
       const hasScienceSub = colKeys.some(k => SCIENCE_SUBS.includes(k));
       const hasSocialSub = colKeys.some(k => SOCIAL_SUBS.includes(k));
       const useTwoRowHeader = hasScienceSub || hasSocialSub;
 
-      // 2. 分組為每一列（類型 + 學年度 + 版本 + 次別）
       const rowMap = new Map();
       items.forEach(item => {
         const key = `${item.examType}||${item.year}||${item.publisher}||${item.round}`;
         if (!rowMap.has(key)) {
-          rowMap.set(key, {
-            examType: item.examType,
-            year: item.year,
-            publisher: item.publisher,
-            round: item.round,
-            allRowItems: [],
-            byCol: {}
-          });
+          rowMap.set(key, { examType: item.examType, year: item.year, publisher: item.publisher, round: item.round, allRowItems: [], byCol: {} });
         }
         const row = rowMap.get(key);
         row.allRowItems.push(item);
@@ -645,7 +855,6 @@
         row.byCol[item.colKey].push(item);
       });
 
-      // 排序：類型 → 學年度(新到舊) → 次別(1,2,3,4) → 版本
       const rows = Array.from(rowMap.values()).sort((a, b) => {
         if (a.examType !== b.examType) return a.examType.localeCompare(b.examType, 'zh-Hant');
         if (a.year !== b.year) return b.year.localeCompare(a.year, 'zh-Hant');
@@ -654,73 +863,50 @@
         return a.publisher.localeCompare(b.publisher, 'zh-Hant');
       });
 
-      // 3. 建立表頭（單層或自動雙層）
+      // 固定左側 5 欄寬度
       let colgroup = `<colgroup>
-        <col style="width: 82px;">
-        <col style="width: 88px;">
-        <col style="width: 72px;">
-        <col style="width: 72px;">
-        <col style="width: 68px;">`;
+        <col style="width:82px;"><col style="width:88px;"><col style="width:72px;"><col style="width:72px;"><col style="width:68px;">`;
       colKeys.forEach(col => {
-        const w = col === '數學' ? '125px' : 'auto';
-        colgroup += `<col style="width: ${w};">`;
+        colgroup += `<col style="width:${col === '數學' ? '125px' : 'auto'};">`;
       });
       colgroup += `</colgroup>`;
 
       let html = `<table>${colgroup}<thead>`;
-
       if (!useTwoRowHeader) {
-        html += `<tr class="single-header">`;
-        html += `<th>整次下載</th><th>類型</th><th>學年度</th><th>版本</th><th>次別</th>`;
+        html += `<tr class="single-header"><th>整次下載</th><th>類型</th><th>學年度</th><th>版本</th><th>次別</th>`;
         colKeys.forEach((col, idx) => {
           html += `<th>${escapeHtml(col)}<button class="col-dl-btn" data-col-idx="${idx}" title="排程下載此欄所有「${escapeHtml(col)}」">⬇️</button></th>`;
         });
         html += `</tr>`;
       } else {
-        // 將欄位分成頂層群組
         const topGroups = [];
         let i = 0;
         while (i < colKeys.length) {
           const k = colKeys[i];
           if (hasScienceSub && (k === '自然' || SCIENCE_SUBS.includes(k))) {
             const subs = [];
-            while (i < colKeys.length && (colKeys[i] === '自然' || SCIENCE_SUBS.includes(colKeys[i]))) {
-              subs.push({ key: colKeys[i], idx: i });
-              i++;
-            }
+            while (i < colKeys.length && (colKeys[i] === '自然' || SCIENCE_SUBS.includes(colKeys[i]))) { subs.push({ key: colKeys[i], idx: i }); i++; }
             topGroups.push({ label: '自然', subs });
           } else if (hasSocialSub && (k === '社會' || SOCIAL_SUBS.includes(k))) {
             const subs = [];
-            while (i < colKeys.length && (colKeys[i] === '社會' || SOCIAL_SUBS.includes(colKeys[i]))) {
-              subs.push({ key: colKeys[i], idx: i });
-              i++;
-            }
+            while (i < colKeys.length && (colKeys[i] === '社會' || SOCIAL_SUBS.includes(colKeys[i]))) { subs.push({ key: colKeys[i], idx: i }); i++; }
             topGroups.push({ label: '社會', subs });
           } else {
             topGroups.push({ label: k, idx: i, subs: null });
             i++;
           }
         }
-
-        // 第一層表頭
-        html += `<tr>`;
-        html += `<th rowspan="2">整次下載</th><th rowspan="2">類型</th><th rowspan="2">學年度</th><th rowspan="2">版本</th><th rowspan="2">次別</th>`;
+        html += `<tr><th rowspan="2">整次下載</th><th rowspan="2">類型</th><th rowspan="2">學年度</th><th rowspan="2">版本</th><th rowspan="2">次別</th>`;
         topGroups.forEach(g => {
-          if (g.subs) {
-            html += `<th colspan="${g.subs.length}">${escapeHtml(g.label)}</th>`;
-          } else {
-            html += `<th rowspan="2">${escapeHtml(g.label)}<button class="col-dl-btn" data-col-idx="${g.idx}" title="排程下載此欄所有「${escapeHtml(g.label)}」">⬇️</button></th>`;
-          }
+          if (g.subs) html += `<th colspan="${g.subs.length}">${escapeHtml(g.label)}</th>`;
+          else html += `<th rowspan="2">${escapeHtml(g.label)}<button class="col-dl-btn" data-col-idx="${g.idx}">⬇️</button></th>`;
         });
-        html += `</tr>`;
-
-        // 第二層表頭（自然／社會下的細分科目）
-        html += `<tr class="sub-header">`;
+        html += `</tr><tr class="sub-header">`;
         topGroups.forEach(g => {
           if (g.subs) {
             g.subs.forEach(sub => {
               const subLabel = (sub.key === g.label) ? '綜合' : sub.key;
-              html += `<th>${escapeHtml(subLabel)}<button class="col-dl-btn" data-col-idx="${sub.idx}" title="排程下載此欄所有「${escapeHtml(sub.key)}」">⬇️</button></th>`;
+              html += `<th>${escapeHtml(subLabel)}<button class="col-dl-btn" data-col-idx="${sub.idx}">⬇️</button></th>`;
             });
           }
         });
@@ -728,11 +914,9 @@
       }
 
       html += `</thead><tbody>`;
-
-      // 4. 建立資料列
       rows.forEach((row, rIdx) => {
         html += `<tr>`;
-        html += `<td><button class="row-dl-btn" data-row-idx="${rIdx}" title="下載這次模考全部 ${row.allRowItems.length} 份">⬇️ ${row.allRowItems.length}份</button></td>`;
+        html += `<td><button class="row-dl-btn" data-row-idx="${rIdx}">⬇️ ${row.allRowItems.length}份</button></td>`;
         html += `<td>${escapeHtml(row.examType)}</td>`;
         html += `<td>${escapeHtml(row.year)}</td>`;
         html += `<td class="col-pub">${escapeHtml(row.publisher)}</td>`;
@@ -745,8 +929,9 @@
           } else {
             html += `<td><div class="file-cell">`;
             cellFiles.forEach(f => {
-              const isSel = selectedMap.has(f.fileId) ? ' selected' : '';
-              html += `<span class="file-chip${isSel}" data-file-id="${escapeHtml(f.fileId)}" title="${escapeHtml(f.fileName)}">${escapeHtml(f.subject)}</span>`;
+              const isSel = (isMember && selectedMap.has(f.fileId)) ? ' selected' : '';
+              const titleText = isMember ? f.fileName : '🔒 登入授權會員後即可開啟';
+              html += `<span class="file-chip${isSel}" data-file-id="${escapeHtml(f.fileId)}" title="${escapeHtml(titleText)}">${escapeHtml(f.subject)}</span>`;
             });
             html += `</div></td>`;
           }
@@ -757,11 +942,12 @@
       html += `</tbody></table>`;
       tableWrap.innerHTML = html;
 
-      // 綁定單檔點擊
-      const itemById = new Map(items.map(i => [i.fileId, i]));
+      const itemById = new Map(items.filter(i => i.fileId).map(i => [i.fileId, i]));
       tableWrap.querySelectorAll('.file-chip').forEach(chip => {
         chip.addEventListener('click', () => {
+          if (!ensureAuthorized()) return;
           const id = chip.dataset.fileId;
+          if (!/^[a-zA-Z0-9_-]{10,}$/.test(id)) return;
           const item = itemById.get(id);
           if (!item) return;
 
@@ -782,34 +968,31 @@
         });
       });
 
-      // 綁定整次下載
       tableWrap.querySelectorAll('.row-dl-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (!ensureAuthorized()) return;
           const row = rows[Number(btn.dataset.rowIdx)];
           startBatchDownload(row.allRowItems, `${row.year} ${row.publisher} ${row.round}`);
         });
       });
 
-      // 綁定整欄下載
       tableWrap.querySelectorAll('.col-dl-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (!ensureAuthorized()) return;
           const col = colKeys[Number(btn.dataset.colIdx)];
-          const colItems = items.filter(i => i.colKey === col);
-          startBatchDownload(colItems, `所有「${col}」`);
+          startBatchDownload(items.filter(i => i.colKey === col), `所有「${col}」`);
         });
       });
     }
 
     function updateBasketUI() {
       basketCount.textContent = selectedMap.size;
-      if (currentMode === 'select' || selectedMap.size > 0) {
-        basketBar.classList.add('show');
-      } else {
-        basketBar.classList.remove('show');
-      }
+      if (isMember && (currentMode === 'select' || selectedMap.size > 0)) basketBar.classList.add('show');
+      else basketBar.classList.remove('show');
     }
 
     function triggerSingleDownload(fileId) {
+      if (!/^[a-zA-Z0-9_-]{10,}$/.test(fileId)) return;
       const iframe = document.createElement('iframe');
       iframe.style.display = 'none';
       iframe.src = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
@@ -818,14 +1001,14 @@
     }
 
     function startBatchDownload(items, label) {
-      if (!items || items.length === 0) return;
-      if (items.length > 15) {
-        const ok = confirm(`即將排程下載「${label}」共 ${items.length} 份檔案。\n\n※ 若瀏覽器跳出「允許下載多個檔案」，請按「允許」。確定開始嗎？`);
+      const valid = (items || []).filter(i => i.fileId);
+      if (valid.length === 0) return;
+      if (valid.length > 15) {
+        const ok = confirm(`即將排程下載「${label}」共 ${valid.length} 份檔案。\n\n※ 若瀏覽器跳出「允許下載多個檔案」，請按「允許」。確定開始嗎？`);
         if (!ok) return;
       }
-
       stopBatchDownload();
-      dlQueue = items.slice();
+      dlQueue = valid.slice();
       dlIndex = 0;
       document.getElementById('dlToast').classList.add('show');
       runNextDownload();
@@ -835,7 +1018,6 @@
       const titleEl = document.getElementById('dlTitle');
       const fillEl = document.getElementById('dlFill');
       const curEl = document.getElementById('dlCurrent');
-
       if (dlIndex >= dlQueue.length) {
         titleEl.textContent = `✅ 排程完成 (${dlQueue.length} / ${dlQueue.length})`;
         fillEl.style.width = '100%';
@@ -843,34 +1025,25 @@
         setTimeout(() => document.getElementById('dlToast').classList.remove('show'), 3500);
         return;
       }
-
-      const item = dlQueue[dlIndex];
-      dlIndex++;
+      const item = dlQueue[dlIndex++];
       titleEl.textContent = `正在排程下載 (${dlIndex} / ${dlQueue.length})`;
       fillEl.style.width = `${Math.round((dlIndex / dlQueue.length) * 100)}%`;
       curEl.textContent = item.fileName;
-
       triggerSingleDownload(item.fileId);
       dlTimer = setTimeout(runNextDownload, 900);
     }
 
     function stopBatchDownload() {
-      if (dlTimer) {
-        clearTimeout(dlTimer);
-        dlTimer = null;
-      }
+      if (dlTimer) { clearTimeout(dlTimer); dlTimer = null; }
       document.getElementById('dlToast').classList.remove('show');
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    init();
+    loadExamData();
+    initGoogleSignIn();
   </script>
 </body>
 </html>
