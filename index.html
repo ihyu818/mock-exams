@@ -971,7 +971,7 @@
 
       let html = `<table>${colgroup}<thead>`;
       if (!useTwoRowHeader) {
-        html += `<tr class="single-header"><th>整次下載</th><th>類型</th>${sortableTh('year', '學年度')}${sortableTh('publisher', '版本')}${sortableTh('round', '次別')}`;
+        html += `<tr class="single-header"><th>單回下載</th><th>類型</th>${sortableTh('year', '學年度')}${sortableTh('publisher', '版本')}${sortableTh('round', '次別')}`;
         colKeys.forEach((col, idx) => {
           html += `<th>${escapeHtml(col)}<button class="col-dl-btn" data-col-idx="${idx}" title="排程下載此欄所有「${escapeHtml(col)}」">${DOWNLOAD_ICON_SVG}</button></th>`;
         });
@@ -994,7 +994,7 @@
             i++;
           }
         }
-        html += `<tr><th rowspan="2">整次下載</th><th rowspan="2">類型</th>${sortableTh('year', '學年度', ' rowspan="2"')}${sortableTh('publisher', '版本', ' rowspan="2"')}${sortableTh('round', '次別', ' rowspan="2"')}`;
+        html += `<tr><th rowspan="2">單回下載</th><th rowspan="2">類型</th>${sortableTh('year', '學年度', ' rowspan="2"')}${sortableTh('publisher', '版本', ' rowspan="2"')}${sortableTh('round', '次別', ' rowspan="2"')}`;
         topGroups.forEach(g => {
           if (g.subs) html += `<th colspan="${g.subs.length}">${escapeHtml(g.label)}</th>`;
           else html += `<th rowspan="2">${escapeHtml(g.label)}<button class="col-dl-btn" data-col-idx="${g.idx}" title="排程下載此欄所有「${escapeHtml(g.label)}」">${DOWNLOAD_ICON_SVG}</button></th>`;
