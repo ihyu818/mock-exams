@@ -62,6 +62,10 @@
       gap: 4px;
     }
     .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       border: none;
       background: transparent;
       color: #cbd5e1;
@@ -159,9 +163,30 @@
     .btn:hover { background: #f1f5f9; }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
     .btn-primary:hover { background: #1d4ed8; }
-    .btn-green { background: var(--green); border-color: var(--green); color: #ffffff; }
+    .btn-green {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
     .btn-green:hover { background: #047857; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Google Drive 容器樣式下載圖示 */
+    .dl-icon {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .col-dl-btn .dl-icon,
+    .row-dl-btn .dl-icon {
+      width: 13px;
+      height: 13px;
+    }
 
     /* 修正滾動漏字：用 margin-top 留白，上方 padding 歸零 */
     .table-wrap {
@@ -202,16 +227,37 @@
     thead tr.single-header th { border-bottom: 2px solid #cbd5e1; }
     thead th:last-child { border-right: none; }
 
+    /* 可排序欄位樣式 */
+    th.sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s, color 0.12s;
+    }
+    th.sortable:hover { background: #e2e8f0; }
+    th.sortable.active { color: var(--primary); }
+    .sort-icon {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      margin-left: 3px;
+      vertical-align: -2px;
+      color: #94a3b8;
+    }
+    th.sortable.active .sort-icon { color: var(--primary); }
+
     .col-dl-btn {
       margin-left: 4px;
       border: none;
       background: #e2e8f0;
       color: #334155;
       border-radius: 4px;
-      padding: 2px 5px;
-      font-size: 11px;
+      padding: 3px 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       vertical-align: middle;
+      transition: background 0.12s, color 0.12s;
     }
     .col-dl-btn:hover { background: var(--green); color: #ffffff; }
 
@@ -230,6 +276,10 @@
     td.col-round { font-weight: 600; color: #334155; }
 
     .row-dl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
       color: #334155;
@@ -238,6 +288,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
     }
     .row-dl-btn:hover { background: var(--green); border-color: var(--green); color: #ffffff; }
 
@@ -372,7 +423,7 @@
       <div class="header-right">
         <div class="mode-switch" role="group" aria-label="點擊模式切換">
           <button class="mode-btn active" data-mode="preview">👁️ 預覽模式</button>
-          <button class="mode-btn" data-mode="download">⬇️ 單檔下載</button>
+          <button class="mode-btn" data-mode="download"><svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>單檔下載</span></button>
           <button class="mode-btn" data-mode="select">☑️ 批次勾選</button>
         </div>
 
@@ -392,7 +443,7 @@
 
       <div class="toolbar-right">
         <button class="btn" id="btnReset">重設篩選</button>
-        <button class="btn btn-green" id="btnDownloadFiltered" disabled>⬇️ 下載目前篩選結果 (0 份)</button>
+        <button class="btn btn-green" id="btnDownloadFiltered" disabled><svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span id="btnDownloadFilteredText">下載目前篩選結果 (0 份)</span></button>
       </div>
     </div>
 
@@ -405,7 +456,7 @@
   <div class="basket-bar" id="basketBar">
     <span>已勾選 <strong id="basketCount">0</strong> 份考卷</span>
     <button class="btn" id="btnClearBasket" style="padding:4px 10px;font-size:12px;">清空</button>
-    <button class="btn btn-green" id="btnDownloadBasket" style="padding:5px 12px;font-size:12px;">⬇️ 開始排程下載</button>
+    <button class="btn btn-green" id="btnDownloadBasket" style="padding:5px 12px;font-size:12px;"><svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>開始排程下載</span></button>
   </div>
 
   <!-- 排程下載進度 -->
@@ -490,6 +541,12 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbwJ-X_VlRBaB4oqq1LQgy02IexKkDlAZijme5Zrw857H-EH6N906IFTYAH_9TDQlEYFFg/exec';
     const GOOGLE_CLIENT_ID = '35989728434-2c9q62e65p6njf70s3sq6m7et9gtb5m3.apps.googleusercontent.com';
 
+    // SVG 圖示（下載容器樣式 & 排序箭頭）
+    const DOWNLOAD_ICON_SVG = `<svg class="dl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`;
+    const SORT_DOWN_SVG = `<svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="3" x2="8" y2="13"/><polyline points="4 9 8 13 12 9"/></svg>`;
+    const SORT_UP_SVG = `<svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="13" x2="8" y2="3"/><polyline points="4 7 8 3 12 7"/></svg>`;
+    const SORT_BOTH_SVG = `<svg class="sort-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 6 8 3 11 6"/><polyline points="5 10 8 13 11 10"/></svg>`;
+
     const COL_ORDER = [
       '國文', '國綜', '國寫', '英文',
       '數學',
@@ -507,6 +564,9 @@
     let currentUserEmail = '';
     let isMember = false;
 
+    // 表格排序狀態：asc（由小到大 ↓）/ desc（由大到小 ↑）
+    let sortState = { key: 'year', dir: 'desc' };
+
     const selectedMap = new Map();
     let dlQueue = [];
     let dlIndex = 0;
@@ -522,6 +582,7 @@
     const filterCat = document.getElementById('filterCat');
     const filterSearch = document.getElementById('filterSearch');
     const btnDownloadFiltered = document.getElementById('btnDownloadFiltered');
+    const btnDownloadFilteredText = document.getElementById('btnDownloadFilteredText');
     const basketBar = document.getElementById('basketBar');
     const basketCount = document.getElementById('basketCount');
 
@@ -722,6 +783,28 @@
       return isNaN(m[1]) ? (zhMap[m[1]] || 999) : Number(m[1]);
     }
 
+    function compareText(a, b) {
+      return String(a || '').localeCompare(String(b || ''), 'zh-Hant', { numeric: true });
+    }
+
+    function compareRound(a, b) {
+      const diff = roundSortValue(a) - roundSortValue(b);
+      return diff !== 0 ? diff : compareText(a, b);
+    }
+
+    function sortableTh(key, label, extraAttr = '') {
+      const isActive = sortState.key === key;
+      const dir = isActive ? sortState.dir : '';
+      const icon = isActive
+        ? (dir === 'asc' ? SORT_DOWN_SVG : SORT_UP_SVG)
+        : SORT_BOTH_SVG;
+      const hint = isActive
+        ? (dir === 'asc' ? '目前由小到大，點一下改由大到小' : '目前由大到小，點一下改由小到大')
+        : '點一下依此欄由小到大排序';
+      const ariaSort = isActive ? (dir === 'asc' ? 'ascending' : 'descending') : 'none';
+      return `<th${extraAttr} class="sortable${isActive ? ' active' : ''}" data-sort-key="${key}" aria-sort="${ariaSort}" title="${hint}">${escapeHtml(label)}${icon}</th>`;
+    }
+
     function getColumnKey(subject) {
       const s = String(subject || '').trim();
       if (/^(數學|數A|數B|數甲|數乙)$/i.test(s)) return '數學';
@@ -779,10 +862,7 @@
       fillSelect(filterType, uniqueSorted(items.map(i => i.examType)), '全部類型', prev.t);
       fillSelect(filterYear, uniqueSorted(items.map(i => i.year)).reverse(), '全部年度', prev.y);
       fillSelect(filterPub, uniqueSorted(items.map(i => i.publisher)), '全部版本', prev.p);
-      const rounds = Array.from(new Set(items.map(i => i.round).filter(Boolean))).sort((a, b) => {
-        const diff = roundSortValue(a) - roundSortValue(b);
-        return diff !== 0 ? diff : a.localeCompare(b, 'zh-Hant');
-      });
+      const rounds = Array.from(new Set(items.map(i => i.round).filter(Boolean))).sort(compareRound);
       fillSelect(filterRound, rounds, '全部次別', prev.r);
       fillSelect(filterCat, uniqueSorted(items.map(i => i.category)), '全部科別', prev.c);
     }
@@ -794,7 +874,7 @@
     }
 
     function uniqueSorted(arr) {
-      return Array.from(new Set(arr.filter(Boolean))).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+      return Array.from(new Set(arr.filter(Boolean))).sort(compareText);
     }
 
     function applyFiltersAndRender() {
@@ -814,7 +894,7 @@
         return true;
       });
 
-      btnDownloadFiltered.textContent = `⬇️ 下載目前篩選結果 (${filteredItems.length} 份)`;
+      btnDownloadFilteredText.textContent = `下載目前篩選結果 (${filteredItems.length} 份)`;
       btnDownloadFiltered.disabled = filteredItems.length === 0;
       renderTable(filteredItems);
     }
@@ -836,7 +916,7 @@
         if (ia !== -1 && ib !== -1) return ia - ib;
         if (ia !== -1) return -1;
         if (ib !== -1) return 1;
-        return a.localeCompare(b, 'zh-Hant');
+        return compareText(a, b);
       });
 
       const hasScienceSub = colKeys.some(k => SCIENCE_SUBS.includes(k));
@@ -856,16 +936,34 @@
       });
 
       const rows = Array.from(rowMap.values()).sort((a, b) => {
-        if (a.examType !== b.examType) return a.examType.localeCompare(b.examType, 'zh-Hant');
-        if (a.year !== b.year) return b.year.localeCompare(a.year, 'zh-Hant');
-        const rDiff = roundSortValue(a.round) - roundSortValue(b.round);
-        if (rDiff !== 0) return rDiff;
-        return a.publisher.localeCompare(b.publisher, 'zh-Hant');
+        const typeDiff = compareText(a.examType, b.examType);
+        if (typeDiff !== 0) return typeDiff;
+
+        const mul = sortState.dir === 'asc' ? 1 : -1;
+        let primary = 0;
+        if (sortState.key === 'year') primary = compareText(a.year, b.year);
+        else if (sortState.key === 'publisher') primary = compareText(a.publisher, b.publisher);
+        else if (sortState.key === 'round') primary = compareRound(a.round, b.round);
+        if (primary !== 0) return primary * mul;
+
+        if (sortState.key !== 'year') {
+          const yDiff = compareText(a.year, b.year);
+          if (yDiff !== 0) return yDiff;
+        }
+        if (sortState.key !== 'round') {
+          const rDiff = compareRound(a.round, b.round);
+          if (rDiff !== 0) return rDiff;
+        }
+        if (sortState.key !== 'publisher') {
+          const pDiff = compareText(a.publisher, b.publisher);
+          if (pDiff !== 0) return pDiff;
+        }
+        return 0;
       });
 
-      // 固定左側 5 欄寬度
+      // 固定左側 5 欄寬度（保留排序箭頭與下載圖示空間）
       let colgroup = `<colgroup>
-        <col style="width:82px;"><col style="width:88px;"><col style="width:72px;"><col style="width:72px;"><col style="width:68px;">`;
+        <col style="width:86px;"><col style="width:88px;"><col style="width:84px;"><col style="width:76px;"><col style="width:76px;">`;
       colKeys.forEach(col => {
         colgroup += `<col style="width:${col === '數學' ? '125px' : 'auto'};">`;
       });
@@ -873,9 +971,9 @@
 
       let html = `<table>${colgroup}<thead>`;
       if (!useTwoRowHeader) {
-        html += `<tr class="single-header"><th>整次下載</th><th>類型</th><th>學年度</th><th>版本</th><th>次別</th>`;
+        html += `<tr class="single-header"><th>整次下載</th><th>類型</th>${sortableTh('year', '學年度')}${sortableTh('publisher', '版本')}${sortableTh('round', '次別')}`;
         colKeys.forEach((col, idx) => {
-          html += `<th>${escapeHtml(col)}<button class="col-dl-btn" data-col-idx="${idx}" title="排程下載此欄所有「${escapeHtml(col)}」">⬇️</button></th>`;
+          html += `<th>${escapeHtml(col)}<button class="col-dl-btn" data-col-idx="${idx}" title="排程下載此欄所有「${escapeHtml(col)}」">${DOWNLOAD_ICON_SVG}</button></th>`;
         });
         html += `</tr>`;
       } else {
@@ -889,24 +987,24 @@
             topGroups.push({ label: '自然', subs });
           } else if (hasSocialSub && (k === '社會' || SOCIAL_SUBS.includes(k))) {
             const subs = [];
-            while (i < colKeys.length && (colKeys[i] === '社會' || SOCIAL_SUBS.includes(colKeys[i]))) { subs.push({ key: colKeys[i], idx: i }); i++; }
+            while (i < colKeys.length && (colKeys[i] === '社會' || SOCIAL_SUBS.includes(k))) { subs.push({ key: colKeys[i], idx: i }); i++; }
             topGroups.push({ label: '社會', subs });
           } else {
             topGroups.push({ label: k, idx: i, subs: null });
             i++;
           }
         }
-        html += `<tr><th rowspan="2">整次下載</th><th rowspan="2">類型</th><th rowspan="2">學年度</th><th rowspan="2">版本</th><th rowspan="2">次別</th>`;
+        html += `<tr><th rowspan="2">整次下載</th><th rowspan="2">類型</th>${sortableTh('year', '學年度', ' rowspan="2"')}${sortableTh('publisher', '版本', ' rowspan="2"')}${sortableTh('round', '次別', ' rowspan="2"')}`;
         topGroups.forEach(g => {
           if (g.subs) html += `<th colspan="${g.subs.length}">${escapeHtml(g.label)}</th>`;
-          else html += `<th rowspan="2">${escapeHtml(g.label)}<button class="col-dl-btn" data-col-idx="${g.idx}">⬇️</button></th>`;
+          else html += `<th rowspan="2">${escapeHtml(g.label)}<button class="col-dl-btn" data-col-idx="${g.idx}" title="排程下載此欄所有「${escapeHtml(g.label)}」">${DOWNLOAD_ICON_SVG}</button></th>`;
         });
         html += `</tr><tr class="sub-header">`;
         topGroups.forEach(g => {
           if (g.subs) {
             g.subs.forEach(sub => {
               const subLabel = (sub.key === g.label) ? '綜合' : sub.key;
-              html += `<th>${escapeHtml(subLabel)}<button class="col-dl-btn" data-col-idx="${sub.idx}">⬇️</button></th>`;
+              html += `<th>${escapeHtml(subLabel)}<button class="col-dl-btn" data-col-idx="${sub.idx}" title="排程下載此欄所有「${escapeHtml(sub.key)}」">${DOWNLOAD_ICON_SVG}</button></th>`;
             });
           }
         });
@@ -916,7 +1014,7 @@
       html += `</thead><tbody>`;
       rows.forEach((row, rIdx) => {
         html += `<tr>`;
-        html += `<td><button class="row-dl-btn" data-row-idx="${rIdx}">⬇️ ${row.allRowItems.length}份</button></td>`;
+        html += `<td><button class="row-dl-btn" data-row-idx="${rIdx}">${DOWNLOAD_ICON_SVG}<span>${row.allRowItems.length}份</span></button></td>`;
         html += `<td>${escapeHtml(row.examType)}</td>`;
         html += `<td>${escapeHtml(row.year)}</td>`;
         html += `<td class="col-pub">${escapeHtml(row.publisher)}</td>`;
@@ -941,6 +1039,20 @@
 
       html += `</tbody></table>`;
       tableWrap.innerHTML = html;
+
+      // 排序表頭點擊事件
+      tableWrap.querySelectorAll('th.sortable').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sortKey;
+          if (sortState.key === key) {
+            sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+          } else {
+            sortState.key = key;
+            sortState.dir = 'asc';
+          }
+          renderTable(filteredItems);
+        });
+      });
 
       const itemById = new Map(items.filter(i => i.fileId).map(i => [i.fileId, i]));
       tableWrap.querySelectorAll('.file-chip').forEach(chip => {
